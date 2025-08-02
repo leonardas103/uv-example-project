@@ -9,7 +9,7 @@ def subtract(a: int, b: int) -> int:
 
 
 def main():
-    print("numbers.main")
+    print(f"Running: {__name__}")
 
 
 if __name__ == "__main__":

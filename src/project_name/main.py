@@ -1,8 +1,8 @@
-from numbers.operations import add
+from project_name.moduleA.operations import add
 
 
 def main():
-    print("main.main")
+    print(f"Running: {__name__}")
     sum_result = add(5, 3)
     print(f"Sum: {sum_result}")
 
