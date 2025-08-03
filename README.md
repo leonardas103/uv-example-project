@@ -1,6 +1,32 @@
 # Python uv Project Template
 
-A modern Python project template using [uv](https://docs.astral.sh/uv/) - an extremely fast Python package and project manager.
+A minimal Python project template using [uv](https://docs.astral.sh/uv/) - an extremely fast Python package and project manager, written in Rust.  
+Just clone this repo, install uv with `pip install uv` and run `uv run main`
+
+## Project Structure
+
+```sh
+project_name/
+├── pyproject.toml            # Project configuration and dependencies
+├── src/
+│   └── project_name/         # Must match name in pyproject.toml
+│       ├── __init__.py
+│       ├── main.py           # Main entry point
+│       └── moduleA/          # Package name
+│           ├── __init__.py
+│           └── operations.py # Module
+│
+├── tests       # Tests location: uv run pytest
+├── uv.lock     # Exact dependency versions (auto-created by uv)
+└── .venv/      # Virtual environment (auto-created by uv)
+```
+
+### Key Files Explained
+
+- **`pyproject.toml`**: Central configuration file defining your project, dependencies, and scripts
+- **`uv.lock`**: Lock file that pins exact dependency versions for reproducible builds
+- **`src/project_name/`**: Source code directory following Python packaging standards
+- **`.venv/`**: Virtual environment automatically created and managed by uv
 
 ## What is uv?
 
@@ -9,7 +35,6 @@ uv is a modern Python package and project manager designed to be a faster, simpl
 - **Automatically manages virtual environments** - no more manual `venv` creation
 - **Resolves dependencies faster** - up to 10-100x faster than pip
 - **Uses modern standards** - fully compliant with PEP 621 (pyproject.toml)
-- **Simplifies workflows** - fewer commands to remember and execute
 
 ### Why use uv instead of pip/virtualenv?
 
@@ -20,28 +45,6 @@ uv is a modern Python package and project manager designed to be a faster, simpl
 | `pip install -r requirements.txt` | (handled by uv sync) |
 | `python script.py` | `uv run python script.py` |
 
-## Project Structure
-
-```sh
-project_name/
-├── pyproject.toml            # Project configuration and dependencies
-├── uv.lock                   # Exact dependency versions (like package-lock.json)
-├── src/
-│   └── project_name/
-│       ├── __init__.py
-│       ├── main.py           # Main entry point
-│       └── moduleA/
-│           ├── __init__.py
-│           └── operations.py # Utility functions
-└── .venv/                    # Virtual environment (auto-created by uv)
-```
-
-### Key Files Explained
-
-- **`pyproject.toml`**: Central configuration file defining your project, dependencies, and scripts
-- **`uv.lock`**: Lock file that pins exact dependency versions for reproducible builds
-- **`src/project_name/`**: Source code directory following Python packaging standards
-- **`.venv/`**: Virtual environment automatically created and managed by uv
 
 ## Quick Start Guide
 ### 1. Install uv
@@ -54,7 +57,6 @@ pip install uv
 
 ```bash
 # In your project root
-# Create and activate the virtual environment, install dependencies
 uv sync
 ```
 
@@ -71,8 +73,9 @@ uv sync
 # Run the main script
 uv run src/project_name/main.py
 
-# Run any Python module
+# Run any module
 uv run python -m project_name.main
+uv run python -m project_name.moduleA.operations
 ```
 
 **Why use `uv run`?**
@@ -82,7 +85,7 @@ uv run python -m project_name.main
 
 ### Method 2: Using Script Shortcuts
 
-The project defines convenient scripts in `pyproject.toml`:
+Define convenient scripts (aliases) in `pyproject.toml`:
 
 ```toml
 [project.scripts]
@@ -110,7 +113,8 @@ python -m project_name.main
 python src/project_name/main.py
 ```
 
-**Note:** For direct execution, make sure you've activated the virtual environment first:
+#### Activating the virtual environment
+**Note:** For direct execution, make sure you've [activated the virtual environment](https://docs.astral.sh/uv/pip/environments/#__tabbed_1_1) first:
 
 ```bash
 # macOS and Linux
@@ -130,14 +134,11 @@ uv makes dependency management simple and intuitive.
 ### Adding New Dependencies
 
 ```bash
-# Add a single package
-uv add requests
-
-# Add development dependencies
-uv add --dev pytest
-
 # Add multiple packages at once
-uv add requests pytest black
+uv add requests pytest
+
+# Add as development dependencies
+uv add --dev pytest
 ```
 
 **What happens when you add a package:**
@@ -184,8 +185,12 @@ uv pip list --outdated
 ## Development Workflow
 
 ### Virtual Environment Management
+Reminder: `uv run <cmd>` will run the `<cmd>` in the virtual environment but not load the environment into the terminal.  
+If desired, to activate the virtual environment check the [uv docs](https://docs.astral.sh/uv/pip/environments/#__tabbed_1_1) for linux, windows, fish.
 
-uv handles virtual environments automatically, but you can still manage them manually if needed:
+`uv run pip` -> uses the .venv  
+`pip` -> uses the main python environment  
+`source .venv/bin/activate && pip` -> pip now uses the .venv  
 
 ```bash
 # Create a new virtual environment
@@ -207,60 +212,20 @@ uv venv --delete
 5. **Regularly update dependencies** - `uv sync --upgrade` to get security updates
 
 ## Troubleshooting
-
-### Common Issues and Solutions
-
-#### 1. Dependency conflicts
-
-**Problem:** Packages have conflicting dependencies
-
-**Solution:**
-```bash
-# Update lock file with latest compatible versions
-uv sync --upgrade
-
-# Check dependency tree
-uv pip tree
-
-# If conflicts persist, try updating specific packages
-uv add --upgrade package-name
-```
-
-#### 2. Python version compatibility
-
-**Problem:** Project requires a different Python version
-
-**Solution:**
-```bash
-# Check requires-python version in pyproject.toml
-# Use a specific Python version for the virtual environment
-uv venv --python 3.11
-uv sync
-```
-
-### Getting Help
-
 If you encounter issues:
 
 1. **Check uv documentation:** https://docs.astral.sh/uv/
 2. **Run with verbose output:** `uv --verbose sync`
 3. **Check for known issues:** https://github.com/astral-sh/uv/issues
 
-## Advanced Usage
-
-### Working with Multiple Python Versions
-
-```bash
-# Run commands with different Python versions
-uv run --python 3.11 python --version
-```
-
-### Creating Standalone Executables
+## Creating Standalone Executables
+Build you package as a `.whl` or `.exe`
 
 ```bash
 # Package your application
 uv build
 
 # Create a standalone executable
+uv pip install PyInstaller
 uv run python -m PyInstaller --onefile src/project_name/main.py
 ```
